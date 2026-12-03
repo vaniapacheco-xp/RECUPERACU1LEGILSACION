@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen de Recuperación - Legislación Informática</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Roboto, sans-serif;
+    background: #eef2f7;
+    color: #222;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 16px;
+  }
+  .contenedor {
+    width: 100%;
+    max-width: 900px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-top: 20px;
+  }
+  header {
+    background: #1a3a6b;
+    color: #fff;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { font-size: 16px; font-weight: 600; }
+  #timer {
+    background: #d32f2f;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 22px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    min-width: 70px;
+    text-align: center;
+  }
+  #timer.alerta { background: #ff9800; animation: parpadeo 1s infinite; }
+  @keyframes parpadeo { 50% { opacity: 0.5; } }
+  .progreso {
+    height: 6px;
+    background: #ddd;
+    width: 100%;
+  }
+  .progreso > div {
+    height: 100%;
+    background: #1a3a6b;
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .contenido { padding: 20px; }
+  .pregunta-num {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .pregunta-texto {
+    font-size: 17px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+  .opciones { display: flex; flex-direction: column; gap: 10px; }
+  .opcion {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 2px solid #d0d7e2;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fafbfd;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .opcion:hover { border-color: #1a3a6b; background: #f0f4fa; }
+  .opcion.seleccionada { border-color: #1a3a6b; background: #e3ecf8; }
+  .opcion input { margin-top: 3px; accent-color: #1a3a6b; }
+  .boton {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    background: #1a3a6b;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .boton:hover { background: #142c52; }
+  .boton:disabled { background: #999; cursor: not-allowed; }
+  .resultado {
+    padding: 20px;
+  }
+  .resultado h2 { color: #1a3a6b; margin-bottom: 12px; }
+  .calificacion {
+    font-size: 42px;
+    font-weight: bold;
+    text-align: center;
+    margin: 16px 0;
+  }
+  .calificacion.aprobado { color: #2e7d32; }
+  .calificacion.reprobado { color: #d32f2f; }
+  .resumen-item {
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border-left: 5px solid #ccc;
+    background: #fafbfd;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .resumen-item.correcta { border-left-color: #2e7d32; background: #e8f5e9; }
+  .resumen-item.incorrecta { border-left-color: #d32f2f; background: #ffebee; }
+  .resumen-item.sin-responder { border-left-color: #ff9800; background: #fff3e0; }
+  .resumen-item strong { display: block; margin-bottom: 6px; }
+  .marca { font-weight: bold; }
+  .marca.ok { color: #2e7d32; }
+  .marca.no { color: #d32f2f; }
+  @media (max-width: 600px) {
+    header h1 { font-size: 14px; }
+    #timer { font-size: 18px; padding: 6px 12px; }
+    .pregunta-texto { font-size: 15px; }
+    .opcion { font-size: 14px; padding: 12px; }
+    .calificacion { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+  <header>
+    <h1>Examen de Recuperación — Legislación Informática</h1>
+    <div id="timer">20</div>
+  </header>
+  <div class="progreso"><div id="barra"></div></div>
+
+  <div class="contenido" id="contenido"></div>
+</div>
+
+<script>
+// ================== BANCO DE 20 PREGUNTAS ==================
+const preguntas = [
+  { q: "Una empresa de 1985 operaba mainframes sin normativa de protección de datos. Hoy migra a la nube. ¿Qué principio de la legislación informática se vulnera si no actualiza sus políticas?", opciones: ["Ninguno, la ley no es retroactiva", "El principio de seguridad y confidencialidad de la información", "El principio de territorialidad", "El principio de presunción de inocencia"], correcta: 1 },
+  { q: "¿Cuál fue un detonante histórico del origen de la legislación informática?", opciones: ["La imprenta de Gutenberg", "La industrialización de la información y el uso masivo de computadoras", "La invención del teléfono", "La creación de Internet en 1990"], correcta: 1 },
+  { q: "Un país sin legislación informática sufre filtraciones masivas. ¿Qué línea de acción es PREVENTIVA?", opciones: ["Sancionar a los responsables", "Crear normas de seguridad obligatorias antes del incidente", "Indemnizar a los afectados", "Cerrar las empresas"], correcta: 1 },
+  { q: "Regular la información como bien jurídico significa:", opciones: ["Tratarla como mercancía", "Protegerla por su valor para la dignidad y privacidad de la persona", "Venderla al mejor postor", "Ignorarla legalmente"], correcta: 1 },
+  { q: "Dos países con leyes distintas intercambian datos. ¿Qué conflicto surge?", opciones: ["Conflicto de territorialidad normativa", "Conflicto de hardware", "Conflicto de idioma", "Ninguno"], correcta: 0 },
+  { q: "¿Cuál NO es un principio fundamental de la información?", opciones: ["Exactitud", "Integridad", "Confidencialidad", "Lucratividad"], correcta: 3 },
+  { q: "Un algoritmo de crédito discrimina por código postal. ¿Qué principio se vulnera?", opciones: ["Exactitud", "Igualdad y no discriminación en el tratamiento de la información", "Territorialidad", "Presunción de inocencia"], correcta: 1 },
+  { q: "La evolución de la legislación informática en tres etapas es:", opciones: ["Origen, consolidación, regulación algorítmica", "Antigua, media, moderna", "Local, nacional, internacional", "Hardware, software, redes"], correcta: 0 },
+  { q: "Una red social almacena datos de menores sin consentimiento. ¿Qué línea de acción aplica?", opciones: ["Preventiva únicamente", "Correctiva y sancionatoria", "Solo territorial", "Ninguna"], correcta: 1 },
+  { q: "¿Por qué la legislación informática debe ser dinámica?", opciones: ["Porque la tecnología cambia y las normas quedan obsoletas", "Porque es más barato", "Porque lo pide la ONU", "Porque no hay leyes fijas"], correcta: 0 },
+  { q: "Un banco usa IA para préstamos. ¿Qué principio debe cumplir el algoritmo?", opciones: ["Transparencia y explicabilidad", "Secreto bancario absoluto", "Territorialidad", "Lucro"], correcta: 0 },
+  { q: "La línea de acción SANCIONATORIA se aplica cuando:", opciones: ["Se previene un daño", "Se corrige un daño", "Se impone una pena por infracción ya cometida", "Se ignora el caso"], correcta: 2 },
+  { q: "Un gobierno implementa reconocimiento facial masivo. ¿Qué conflicto central surge?", opciones: ["Seguridad vs. privacidad y principios de la información", "Hardware vs. software", "Local vs. nacional", "Ninguno"], correcta: 0 },
+  { q: "¿Qué relación existe entre el origen de la legislación informática y la protección de datos?", opciones: ["Ninguna", "La protección de datos es una consecuencia directa del desarrollo informático", "Solo es comercial", "Es un tema religioso"], correcta: 1 },
+  { q: "Una startup recopila datos biométricos sin política de privacidad. ¿Qué sujeto obligado debe actuar primero?", opciones: ["El usuario", "La autoridad de protección de datos", "El proveedor de internet", "Nadie"], correcta: 1 },
+  { q: "En un expediente clínico electrónico, ¿qué principio es más crítico?", opciones: ["Lucratividad", "Confidencialidad e integridad", "Territorialidad", "Presunción de inocencia"], correcta: 1 },
+  { q: "Un proveedor de nube extranjero almacena datos locales. ¿Qué vacío normativo existe?", opciones: ["Soberanía y jurisdicción sobre los datos", "Falta de hardware", "Falta de idioma", "Ninguno"], correcta: 0 },
+  { q: "El tránsito de regular hardware a regular algoritmos implica:", opciones: ["Regular cosas, no comportamientos", "Regular comportamientos y decisiones automatizadas", "No regular nada", "Regular solo cables"], correcta: 1 },
+  { q: "Una empresa sufre ransomware y no notifica. ¿Qué línea de acción corresponde?", opciones: ["Preventiva", "Sancionatoria por ocultamiento", "Ninguna", "Solo territorial"], correcta: 1 },
+  { q: "Una reforma concreta a la legislación informática debe basarse en:", opciones: ["Principios fundamentales de la información y casos reales", "Solo opiniones", "Solo tecnología", "Solo comercio"], correcta: 0 }
+];
+
+const SEGUNDOS_POR_PREGUNTA = 20;
+
+let indice = 0;
+let respuestas = new Array(preguntas.length).fill(null);
+let tiempoRestante = SEGUNDOS_POR_PREGUNTA;
+let intervalo = null;
+
+const contenido = document.getElementById('contenido');
+const timerEl = document.getElementById('timer');
+const barra = document.getElementById('barra');
+
+function mostrarPregunta() {
+  if (indice >= preguntas.length) {
+    mostrarResultado();
+    return;
+  }
+
+  const p = preguntas[indice];
+  contenido.innerHTML = `
+    <div class="pregunta-num">Pregunta ${indice + 1} de ${preguntas.length}</div>
+    <div class="pregunta-texto">${p.q}</div>
+    <div class="opciones" id="opciones">
+      ${p.opciones.map((op, i) => `
+        <label class="opcion" data-i="${i}">
+          <input type="radio" name="op" value="${i}" ${respuestas[indice] === i ? 'checked' : ''}>
+          <span>${op}</span>
+        </label>
+      `).join('')}
+    </div>
+    <button class="boton" id="btnSiguiente" ${respuestas[indice] === null ? 'disabled' : ''}>
+      ${indice === preguntas.length - 1 ? 'Finalizar examen' : 'Siguiente'}
+    </button>
+  `;
+
+  document.querySelectorAll('.opcion').forEach(el => {
+    el.addEventListener('click', () => {
+      const i = parseInt(el.dataset.i);
+      respuestas[indice] = i;
+      document.querySelectorAll('.opcion').forEach(o => o.classList.remove('seleccionada'));
+      el.classList.add('seleccionada');
+      document.getElementById('btnSiguiente').disabled = false;
+    });
+  });
+
+  document.getElementById('btnSiguiente').addEventListener('click', () => {
+    if (respuestas[indice] === null) return;
+    siguientePregunta();
+  });
+
+  // Restaurar selección visual
+  if (respuestas[indice] !== null) {
+    const sel = document.querySelector(`.opcion[data-i="${respuestas[indice]}"]`);
+    if (sel) sel.classList.add('seleccionada');
+  }
+
+  tiempoRestante = SEGUNDOS_POR_PREGUNTA;
+  actualizarTimer();
+  clearInterval(intervalo);
+  intervalo = setInterval(() => {
+    tiempoRestante--;
+    actualizarTimer();
+    if (tiempoRestante <= 0) {
+      clearInterval(intervalo);
+      siguientePregunta();
+    }
+  }, 1000);
+
+  barra.style.width = ((indice) / preguntas.length * 100) + '%';
+}
+
+function actualizarTimer() {
+  timerEl.textContent = tiempoRestante;
+  timerEl.classList.toggle('alerta', tiempoRestante <= 5);
+}
+
+function siguientePregunta() {
+  clearInterval(intervalo);
+  indice++;
+  if (indice >= preguntas.length) {
+    mostrarResultado();
+  } else {
+    mostrarPregunta();
+  }
+}
+
+function mostrarResultado() {
+  clearInterval(intervalo);
+  timerEl.textContent = '✓';
+  timerEl.classList.remove('alerta');
+  barra.style.width = '100%';
+
+  let correctas = 0;
+  const html = respuestas.map((r, i) => {
+    const p = preguntas[i];
+    const esCorrecta = r === p.correcta;
+    if (esCorrecta) correctas++;
+    const clase = r === null ? 'sin-responder' : (esCorrecta ? 'correcta' : 'incorrecta');
+    const estado = r === null ? '⏱ Sin responder (tiempo agotado)' : (esCorrecta ? '✅ Correcta' : '❌ Incorrecta');
+    return `
+      <div class="resumen-item ${clase}">
+        <strong>P${i + 1}: ${p.q}</strong>
+        <div>Tu respuesta: <span class="marca ${esCorrecta ? 'ok' : 'no'}">${r === null ? '—' : p.opciones[r]}</span></div>
+        ${!esCorrecta ? `<div>Correcta: <span class="marca ok">${p.opciones[p.correcta]}</span></div>` : ''}
+        <div style="margin-top:6px;font-size:12px;color:#666;">${estado}</div>
+      </div>
+    `;
+  }).join('');
+
+  const porcentaje = Math.round(correctas / preguntas.length * 100);
+  const aprobado = porcentaje >= 60;
+
+  contenido.innerHTML = `
+    <div class="resultado">
+      <h2>Resultado del examen</h2>
+      <div class="calificacion ${aprobado ? 'aprobado' : 'reprobado'}">${correctas} / ${preguntas.length}</div>
+      <p style="text-align:center;font-size:18px;margin-bottom:20px;">${porcentaje}% — ${aprobado ? 'Aprobado' : 'Reprobado'}</p>
+      ${html}
+    </div>
+  `;
+}
+
+// Evitar salir sin querer
+window.addEventListener('beforeunload', (e) => {
+  if (indice < preguntas.length) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+mostrarPregunta();
+</script>
+
+</body>
+</html>
